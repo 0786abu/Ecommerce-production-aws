@@ -22,7 +22,7 @@ const ShoppingCart = () => {
        }
 
        const subtotal = carts?.reduce((acc,item)=>acc+item.price*item.quantity,0)
-       const taxPrice = Math.ceil(subtotal / 100) * 5
+       const taxPrice = Math.ceil(subtotal / 100) * 15
        const shippingPrice = subtotal>1000 ? 0 : 10
        const totalPrice = subtotal + taxPrice + shippingPrice
 

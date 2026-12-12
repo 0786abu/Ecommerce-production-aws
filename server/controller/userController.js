@@ -75,9 +75,9 @@ export const VerifyOTP = async (req, res) => {
         const token = await jwt.sign({ id: user._id }, process.env.SECRET_KEY, { expiresIn: '10d' });
         res.cookie("token", token, {
             httpOnly: true,
-            secure: true,
+            secure: false,
             maxAge: 10 * 24 * 60 * 60 * 1000,
-            sameSite: "none",
+            sameSite: "lax",
             path: "/",
         });
         res.status(200).json({
@@ -130,14 +130,6 @@ export const Resend_Email = async (req, res) => {
             html: Verification_Email_Template.replace("{verificationCode}", otp_code)
         }
         await transporter.sendMail(mailOptions)
-        const token = await jwt.sign({ id: user._id }, process.env.SECRET_KEY, { expiresIn: '10d' });
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-            maxAge: 10 * 24 * 60 * 60 * 1000,
-            path: "/",
-        })
         res.status(200).json({
             success: true,
             message: 'Verification email resent successfully',
@@ -189,9 +181,9 @@ export const Login = async (req, res) => {
         const token = jwt.sign({ id: user._id }, process.env.SECRET_KEY, { expiresIn: '10d' });
         res.cookie("token", token, {
             httpOnly: true,
-            secure: true,
+            secure: false,
             maxAge: 10 * 24 * 60 * 60 * 1000,
-            sameSite: "none",
+            sameSite: "lax",
             path: "/",
         });
         res.status(200).json({
@@ -214,8 +206,8 @@ export const Logout = async (req, res) => {
             expires: new Date(Date.now()),
             httpOnly: true,
             path: "/",
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+            secure: false,
+            sameSite:'lax',
         });
         res.status(200).json({
             success: true,
@@ -242,8 +234,8 @@ export const Update_User = async (req, res) => {
         const token = jwt.sign({ id: user._id }, process.env.SECRET_KEY, { expiresIn: '10d' });
         res.cookie("token", token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+            secure: false,
+            sameSite:'lax',
             maxAge: 10 * 24 * 60 * 60 * 1000,
             path: "/",
         })

@@ -625,6 +625,8 @@ button {
   top: 18%;
   display: grid;
   place-items: center;
+  overflow: hidden;
+  border-radius: 24px;
   mix-blend-mode: multiply;
 }
 .store-product-image::after {
@@ -635,7 +637,6 @@ button {
   left: 22%;
   width: 65%;
   height: 9%;
-  border-radius: 50%;
   background: #6c88885c;
   filter: blur(14px);
   transform: rotate(-10deg);
@@ -644,6 +645,7 @@ button {
   width: 100%;
   height: 100%;
   padding: 10px;
+  border-radius: 22px !important;
   object-fit: contain;
   filter: brightness(1.04) contrast(1.04) drop-shadow(9px 16px 10px #5471711f);
   transform: rotate(-9deg);

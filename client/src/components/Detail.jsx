@@ -138,7 +138,7 @@ const Detail = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f7f4] text-[#202a27]">
+    <div className="min-h-screen bg-[#ffffff] text-[#202a27]">
       <AnimatePresence>
         {open && (
           <Dialog
@@ -296,49 +296,43 @@ const Detail = () => {
                 aria-label="Product images"
                 className="min-w-0 lg:sticky lg:top-24 lg:self-start"
               >
-                <div className="relative flex aspect-[1.08] items-center justify-center overflow-hidden rounded-[28px] bg-gradient-to-br from-[#edf0e9] via-[#f5f5f0] to-[#e9eee7] sm:aspect-[1.14] sm:rounded-[34px]">
-                  <div
-                    className="pointer-events-none absolute inset-[12%] rounded-full border border-white/65"
-                    aria-hidden="true"
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-[22%] rounded-full border border-white/55"
-                    aria-hidden="true"
-                  />
+                <div className="group relative aspect-square overflow-hidden rounded-[24px] bg-[#eeefea] shadow-[0_24px_70px_rgba(31,48,37,0.09)] ring-1 ring-[#e6eae4] sm:rounded-[32px]">
                   {discount > 0 && (
-                    <span className="absolute left-5 top-5 z-10 rounded-full bg-[#244734] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.17em] text-white sm:left-7 sm:top-7">
+                    <span className="absolute left-5 top-5 z-20 rounded-full bg-[#244734]/95 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.17em] text-white shadow-sm sm:left-7 sm:top-7">
                       {discount}% off
                     </span>
                   )}
                   <AnimatePresence mode="wait">
                     {activeImage ? (
-                      <motion.img
+                      <motion.div
                         key={activeImage}
-                        src={activeImage}
-                        alt={product.title}
-                        initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.97 }}
+                        initial={{ opacity: 0, scale: reduceMotion ? 1 : 1.025 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.24 }}
-                        className="relative z-[1] h-[82%] w-[82%] object-contain drop-shadow-[0_24px_28px_rgba(30,45,35,0.13)]"
-                      />
+                        transition={{ duration: 0.35, ease: "easeOut" }}
+                        className="absolute inset-0"
+                      >
+                        <img src={activeImage} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-3xl" />
+                        <img src={activeImage} alt={product.title} className="relative h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.025]" />
+                      </motion.div>
                     ) : (
                       <motion.div
                         key="empty"
-                        className="flex flex-col items-center gap-4 text-[#8b9e90]"
+                        className="flex h-full flex-col items-center justify-center gap-4 text-[#8b9e90]"
                       >
                         <ShoppingBag size={60} strokeWidth={1} />
                         <span className="text-sm">Image coming soon</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-black/20 to-transparent" aria-hidden="true" />
                   {images.length > 1 && (
-                    <div className="absolute bottom-5 right-5 z-10 flex gap-2 sm:bottom-7 sm:right-7">
+                    <div className="absolute bottom-5 right-5 z-20 flex gap-2 sm:bottom-7 sm:right-7">
                       <button
                         type="button"
                         onClick={() => moveImage(-1)}
                         aria-label="Previous product image"
-                        className="grid h-10 w-10 place-items-center rounded-full border border-white/80 bg-white/90 text-[#294b38] shadow-sm transition hover:bg-white"
+                        className="grid h-10 w-10 place-items-center rounded-full border border-white/80 bg-white/90 text-[#294b38] shadow-sm backdrop-blur-md transition hover:bg-white"
                       >
                         <ArrowLeft size={17} />
                       </button>
@@ -346,13 +340,13 @@ const Detail = () => {
                         type="button"
                         onClick={() => moveImage(1)}
                         aria-label="Next product image"
-                        className="grid h-10 w-10 place-items-center rounded-full border border-white/80 bg-white/90 text-[#294b38] shadow-sm transition hover:bg-white"
+                        className="grid h-10 w-10 place-items-center rounded-full border border-white/80 bg-white/90 text-[#294b38] shadow-sm backdrop-blur-md transition hover:bg-white"
                       >
                         <ArrowRight size={17} />
                       </button>
                     </div>
                   )}
-                  <span className="absolute bottom-6 left-7 z-10 text-[10px] font-bold tracking-[0.18em] text-[#728378]">
+                  <span className="absolute bottom-5 left-5 z-20 rounded-full border border-white/60 bg-white/85 px-3 py-2 text-[10px] font-bold tracking-[0.18em] text-[#365443] backdrop-blur-md sm:bottom-7 sm:left-7">
                     {String(
                       Math.max(1, images.indexOf(activeImage) + 1),
                     ).padStart(2, "0")}{" "}
@@ -361,7 +355,7 @@ const Detail = () => {
                 </div>
                 {images.length > 1 && (
                   <div
-                    className="mt-4 flex gap-3 overflow-x-auto pb-1"
+                    className="mt-4 flex gap-3 overflow-x-auto p-1"
                     role="group"
                     aria-label="Product image thumbnails"
                   >
@@ -372,22 +366,18 @@ const Detail = () => {
                         onClick={() => setMainImage(image)}
                         aria-label={`View product image ${index + 1}`}
                         aria-pressed={activeImage === image}
-                        className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 bg-[#eef1eb] p-1.5 transition sm:h-24 sm:w-24 ${activeImage === image ? "border-[#305b42] shadow-[0_5px_16px_rgba(39,80,56,0.15)]" : "border-transparent hover:border-[#b8c9ba]"}`}
+                        className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-[#eeefea] transition sm:h-24 sm:w-24 ${activeImage === image ? "border-[#305b42] shadow-[0_5px_16px_rgba(39,80,56,0.15)]" : "border-transparent opacity-70 hover:border-[#b8c9ba] hover:opacity-100"}`}
                       >
                         <img
                           src={image}
                           alt=""
                           loading="lazy"
-                          className="h-full w-full object-contain"
+                          className="h-full w-full object-cover"
                         />
                       </button>
                     ))}
                   </div>
                 )}
-                <div className="mt-5 flex items-center gap-2 text-xs text-[#788980]">
-                  <Sparkles size={15} className="text-[#b48d52]" /> A closer
-                  look at the details
-                </div>
               </motion.section>
 
               <motion.section

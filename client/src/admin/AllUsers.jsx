@@ -1,171 +1,34 @@
-
-import { MenuOpen } from '@mui/icons-material';
-import Side_Bar from './Side_Bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import Loader from '../components/Loader';
+import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react';
+import { Edit3, ShieldCheck, Trash2, UserRound, Users, X } from 'lucide-react';
 import { Admin_Update_User, All_Users, Delete_user } from '../redux/action/userAction';
+import AdminLayout from './AdminLayout';
+import { DeleteDialog, EmptyState, fieldClass, money, panelClass, primaryButton, SearchField, secondaryButton, StatusPill } from './adminUi';
 
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import Modal from '@mui/material/Modal';
-
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 400,
-  bgcolor: 'background.paper',
-  border: '2px solid #000',
-  boxShadow: 24,
-  p: 4,
-};
 const AllUsers = () => {
-    const [side, setSide] = useState(false); // Sidebar state
-    const {users, loading,resendloading,deleteloading} = useSelector((state)=>state.Auth)
-    const dispatch = useDispatch();
-    const [role, setRole] = useState("");   
-    const [open, setOpen] = useState(false);
-    const [userd ,setUserd] = useState("");
-  const handleOpen = (id) => {
-    setOpen(true);
-    setUserd(id._id);
-    setRole(id.role);
+  const dispatch = useDispatch();
+  const { users = [], loading, resendloading, deleteloading } = useSelector((state) => state.Auth);
+  const [query, setQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState('All roles');
+  const [editing, setEditing] = useState(null);
+  const [role, setRole] = useState('user');
+  const [deleteItem, setDeleteItem] = useState(null);
+  useEffect(() => { dispatch(All_Users()); }, [dispatch]);
+  const filtered = useMemo(() => users.filter((user) => (roleFilter === 'All roles' || user.role === roleFilter) && `${user.name} ${user.email}`.toLowerCase().includes(query.toLowerCase())), [users, query, roleFilter]);
+  const edit = (user) => { setEditing(user); setRole(user.role); };
+  const saveRole = (event) => { event.preventDefault(); dispatch(Admin_Update_User(role, editing._id, () => setEditing(null))); };
+  const remove = async () => { await dispatch(Delete_user(deleteItem._id)); setDeleteItem(null); };
+
+  return <AdminLayout title="Users" subtitle="View your customers and manage account access.">
+    <div className="mb-5 grid gap-3 sm:grid-cols-3">{[{ label: 'Total users', value: users.length, icon: Users }, { label: 'Verified', value: users.filter((user) => user.isVerified).length, icon: ShieldCheck }, { label: 'Administrators', value: users.filter((user) => user.role === 'admin').length, icon: UserRound }].map(({ label, value, icon: Icon }) => <div key={label} className={`${panelClass} flex items-center gap-4 p-4`}><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#eaf5ee] text-[#17885a]"><Icon size={20} /></span><div><p className="text-xs text-[#8b998d]">{label}</p><strong className="text-xl font-bold text-[#2d4233]">{value}</strong></div></div>)}</div>
+    <section className={panelClass}><div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eef1ed] p-5"><div><h2 className="text-base font-semibold text-[#2b392e]">All users <span className="text-sm font-normal text-[#9da99e]">({filtered.length})</span></h2><p className="mt-1 text-xs text-[#9ba79d]">Customer directory and access controls</p></div><div className="flex w-full flex-wrap gap-2 sm:w-auto"><div className="min-w-[210px] flex-1"><SearchField value={query} onChange={setQuery} placeholder="Search users" /></div><select aria-label="Filter role" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="rounded-xl border border-[#e2e9e3] bg-white px-3 py-2.5 text-xs text-[#59705f] outline-none"><option>All roles</option><option value="user">User</option><option value="admin">Admin</option></select></div></div>
+      {loading && !users.length ? <div className="p-10 text-center text-sm text-[#8b9a8e]">Loading users...</div> : !filtered.length ? <EmptyState title="No users found" description="Try a different name, email or role filter." /> : <div className="overflow-x-auto"><table className="w-full min-w-[820px] text-left"><thead className="bg-[#f8faf8] text-[11px] uppercase tracking-[0.1em] text-[#9aa89d]"><tr>{['User', 'Role', 'Verification', 'Orders', 'Total spent', 'Actions'].map((head) => <th key={head} className="px-5 py-3.5 font-semibold">{head}</th>)}</tr></thead><tbody className="divide-y divide-[#f0f3ef]">{filtered.map((user) => <tr key={user._id} className="hover:bg-[#fbfdfb]"><td className="px-5 py-3.5"><div className="flex items-center gap-3">{user.profile ? <img src={user.profile} alt="" loading="lazy" className="h-10 w-10 rounded-full object-cover" /> : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#e6f3e9] text-sm font-bold text-[#278654]">{(user.name || 'U').charAt(0)}</span>}<div><p className="max-w-[190px] truncate text-sm font-semibold text-[#2d4033]">{user.name}</p><p className="max-w-[210px] truncate text-xs text-[#9aa79b]">{user.email}</p></div></div></td><td className="px-5 py-3.5"><StatusPill tone={user.role === 'admin' ? 'green' : 'gray'}>{user.role}</StatusPill></td><td className="px-5 py-3.5"><StatusPill tone={user.isVerified ? 'green' : 'amber'}>{user.isVerified ? 'Verified' : 'Pending'}</StatusPill></td><td className="px-5 py-3.5 text-sm text-[#5b6f60]">{user.completed_orders || 0}</td><td className="px-5 py-3.5 text-sm font-semibold text-[#344c39]">{money(user.total_amount)}</td><td className="px-5 py-3.5"><div className="flex gap-1"><button type="button" onClick={() => edit(user)} aria-label={`Edit ${user.name}`} title="Edit role" className="rounded-lg p-2 text-[#728f79] hover:bg-[#eaf5ee] hover:text-[#138859]"><Edit3 size={17} /></button><button type="button" onClick={() => setDeleteItem(user)} aria-label={`Delete ${user.name}`} title="Delete user" className="rounded-lg p-2 text-[#b48c87] hover:bg-[#fff1ef] hover:text-[#b8554e]"><Trash2 size={17} /></button></div></td></tr>)}</tbody></table></div>}
+      <div className="border-t border-[#eef1ed] px-5 py-4 text-xs text-[#9ca89e]">Showing {filtered.length} of {users.length} users</div>
+    </section>
+    <Dialog open={Boolean(editing)} onClose={() => setEditing(null)} className="relative z-[80]"><div className="fixed inset-0 bg-[#15251b]/45" aria-hidden="true" /><div className="fixed inset-0 flex items-center justify-center p-4"><DialogPanel className="w-full max-w-md rounded-[22px] bg-white p-6 shadow-2xl"><div className="flex items-center justify-between"><DialogTitle className="text-lg font-semibold text-[#25382a]">Edit user role</DialogTitle><button type="button" aria-label="Close" onClick={() => setEditing(null)} className="text-[#849287]"><X size={18} /></button></div><p className="mt-2 text-sm text-[#8d9a8f]">{editing?.name} · {editing?.email}</p><form onSubmit={saveRole} className="mt-6"><label className="mb-2 block text-xs font-semibold text-[#526255]">Role</label><select value={role} onChange={(event) => setRole(event.target.value)} className={fieldClass}><option value="user">User</option><option value="admin">Admin</option></select><div className="mt-6 flex justify-end gap-2"><button type="button" onClick={() => setEditing(null)} className={secondaryButton}>Cancel</button><button type="submit" disabled={resendloading} className={primaryButton}>{resendloading ? 'Saving...' : 'Save changes'}</button></div></form></DialogPanel></div></Dialog>
+    <DeleteDialog item={deleteItem?.name} label="user" busy={deleteloading} onCancel={() => setDeleteItem(null)} onConfirm={remove} />
+  </AdminLayout>;
 };
-const handleClose = () => setOpen(false);
 
-const handleupdate = (e)=>{
-    e.preventDefault();
-    dispatch(Admin_Update_User(role,userd,handleClose))
-}
-const handledelete = (id)=>{
-    dispatch(Delete_user(id))
-}
-
-
-    useEffect(()=>{
-        dispatch(All_Users());
-    },[dispatch])
-  return (
-   <div>
-     <div className="dashboard-wrapper">
-            <Side_Bar side={side} setSide={setSide}/>
-      <div className="dashboard-side min-h-screen ">
-      <Modal
-        open={open}
-        onClose={handleClose}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
-      >
-        <Box sx={style}>
-          <Typography id="modal-modal-title" variant="h6" component="h2">
-            Update User
-          </Typography>
-          <form action="" onSubmit={handleupdate}>
-            <div>
-            <input
-                  type="text"
-                  placeholder="Title"
-                  name="role"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                />
-            </div>
-            <button type="submit" className="w-full mt-2 py-2 px-4 text-white bg-blue-500 border-0 rounded-md focus:outline-none hover:bg-blue-600 transition-all">
-              {resendloading ? "Loading..." : "Update"}
-            </button>
-          </form>
-        </Box>
-      </Modal>
-       <div className='my-2 bg-gray-800 p-2 min-[950px]:hidden text-white inline-block rounded-md'>
-            <MenuOpen onClick={() => setSide(!side)}/>
-        </div>
-       <div className="mt-4 text-center" data-aos="fade-right"  data-aos-easing="linear" data-aos-duration="1800">
-       <h2 className="text-2xl font-extrabold bg-gray-800 inline-block px-16 rounded-full text-white py-4">All Users</h2>
-       </div>
-       <div className="wrapper mt-6">
-  {loading ? (<Loader/>):(
-    <div className="overflow-auto font-[sans-serif] w-[95%] mx-auto">
-    <table className="w-full bg-white border">
-      <thead className="whitespace-nowrap bg-gray-100 rounded">
-        <tr>
-          <th className="p-4 text-left text-sm font-semibold text-black">
-            User
-          </th>
-          <th className="p-4 text-left text-sm font-semibold text-black">
-            Role
-          </th>
-          <th className="p-4 text-left text-sm font-semibold text-black">
-            isverified
-          </th>
-          <th className="p-4 text-left text-sm font-semibold text-black">
-            Orders
-          </th>
-          <th className="p-4 text-left text-sm font-semibold text-black">
-            Amount
-          </th>
-          <th className="p-4 text-left text-sm font-semibold text-black">
-            Actions
-          </th>
-        </tr>
-      </thead>
-      <tbody className="whitespace-nowrap">
-       {users?.map((user)=>{
-          return(
-              <tr key={user._id} className="hover:bg-gray-50">
-              <td className="p-4 text-sm text-black">
-                <div className="flex items-center cursor-pointer w-max">
-                  <img src={user.profile} className="w-10 h-10 object-cover rounded-md shrink-0" />
-                  <div className="ml-4">
-                    <p className="text-sm text-black">{user.name}</p>
-                    <p className="text-xs text-gray-500 mt-1">{user.email}</p>
-                  </div>
-                </div>
-              </td>
-              <td className="p-4 text-sm text-black">
-                {user.role}
-              </td>
-              <td className="p-4 text-sm text-black">
-                {user.isVerified === true ? 'Yes' : 'No'}
-              </td>
-              <td className="p-4 text-sm text-black">
-                {user.completed_orders}
-              </td>
-              <td className="p-4">
-               ${user.total_amount}
-              </td>
-             <td className='p-4'>
-    <button onClick={()=>handleOpen(user)} className="mr-4" title="Edit">
-      <svg xmlns="http://www.w3.org/2000/svg" className="w-5 fill-blue-500 hover:fill-blue-700" viewBox="0 0 348.882 348.882">
-        <path d="m333.988 11.758-.42-.383A43.363 43.363 0 0 0 304.258 0a43.579 43.579 0 0 0-32.104 14.153L116.803 184.231a14.993 14.993 0 0 0-3.154 5.37l-18.267 54.762c-2.112 6.331-1.052 13.333 2.835 18.729 3.918 5.438 10.23 8.685 16.886 8.685h.001c2.879 0 5.693-.592 8.362-1.76l52.89-23.138a14.985 14.985 0 0 0 5.063-3.626L336.771 73.176c16.166-17.697 14.919-45.247-2.783-61.418zM130.381 234.247l10.719-32.134.904-.99 20.316 18.556-.904.99-31.035 13.578zm184.24-181.304L182.553 197.53l-20.316-18.556L294.305 34.386c2.583-2.828 6.118-4.386 9.954-4.386 3.365 0 6.588 1.252 9.082 3.53l.419.383c5.484 5.009 5.87 13.546.861 19.03z" data-original="#000000" />
-        <path d="M303.85 138.388c-8.284 0-15 6.716-15 15v127.347c0 21.034-17.113 38.147-38.147 38.147H68.904c-21.035 0-38.147-17.113-38.147-38.147V100.413c0-21.034 17.113-38.147 38.147-38.147h131.587c8.284 0 15-6.716 15-15s-6.716-15-15-15H68.904C31.327 32.266.757 62.837.757 100.413v180.321c0 37.576 30.571 68.147 68.147 68.147h181.798c37.576 0 68.147-30.571 68.147-68.147V153.388c.001-8.284-6.715-15-14.999-15z" data-original="#000000" />
-      </svg>
-    </button>
-    <button disabled={deleteloading} className="mr-4" onClick={()=>handledelete(user._id)} title="Delete">
-      <svg xmlns="http://www.w3.org/2000/svg" className="w-5 fill-red-500 hover:fill-red-700" viewBox="0 0 24 24">
-        <path d="M19 7a1 1 0 0 0-1 1v11.191A1.92 1.92 0 0 1 15.99 21H8.01A1.92 1.92 0 0 1 6 19.191V8a1 1 0 0 0-2 0v11.191A3.918 3.918 0 0 0 8.01 23h7.98A3.918 3.918 0 0 0 20 19.191V8a1 1 0 0 0-1-1Zm1-3h-4V2a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v2H4a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2ZM10 4V3h4v1Z" data-original="#000000" />
-        <path d="M11 17v-7a1 1 0 0 0-2 0v7a1 1 0 0 0 2 0Zm4 0v-7a1 1 0 0 0-2 0v7a1 1 0 0 0 2 0Z" data-original="#000000" />
-      </svg>
-    </button>
-  </td>
-  
-            </tr>
-          )
-       })}
-      </tbody>
-    </table>
-  </div>
-  )}
-
-
-       </div>
-        </div>
-    </div>
-   </div>
-   
-  )
-}
-
-export default AllUsers
+export default AllUsers;

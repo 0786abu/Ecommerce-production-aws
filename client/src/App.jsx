@@ -15,14 +15,13 @@ import Favourites from "./components/Favourites"
 import Contact from "./components/Contact"
 import Confirm_Order from "./screen/Confirm_Order"
 import Payment from "./screen/Payment"
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import axios from "axios"
 import { Elements } from "@stripe/react-stripe-js"
 import { loadStripe } from "@stripe/stripe-js"
 import MyOrders from "./components/MyOrders"
 import Success from "./screen/Success"
 import OTPVerify from "./screen/OTP_Verify"
-import Dashboard from "./admin/Dashboard"
 import AllProducts from "./admin/AllProducts"
 import AddProduct from "./admin/AddProduct"
 import Update_Product from "./admin/Update_Product"
@@ -37,6 +36,7 @@ import Search from "./components/Search"
 import Popular from "./components/Popular"
 import Discounted from "./components/Discounted"
 import Aos from "aos"
+const Dashboard = lazy(() => import("./admin/Dashboard"))
 const App = () => {
   const [apikey, setApikey] = useState("");
   const location = useLocation(); 
@@ -103,7 +103,7 @@ const App = () => {
 
         {/* admin Route */}
        <Route element={<AdminRouter/>}>
-       <Route path="/admin/dashboard" element={<Dashboard/>}></Route>
+       <Route path="/admin/dashboard" element={<Suspense fallback={<div className="min-h-screen bg-[#f8faf8]" />}><Dashboard/></Suspense>}></Route>
         <Route path="/admin/dashboard/products" element={<AllProducts/>}></Route>
         <Route path="/admin/dashboard/addproduct" element={<AddProduct/>}></Route>
         <Route path="/admin/dashboard/update/:id" element={<Update_Product/>}></Route>

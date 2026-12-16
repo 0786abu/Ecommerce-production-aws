@@ -2,14 +2,14 @@ import Product from "../model/ProductModel.js";
 
 export const CreateProduct = async(req,res)=>{
     try {
-        const {title,description,category,brand,images,price,stock,colors,type} = req.body;
+        const {title,description,category,brand,images,price,stock,colors,type,discount,featured} = req.body;
         if(!title || !description || !category || !brand || !images || !price || !stock || !colors || !type){
             return res.status(400).json({
                 success:false,
                 message: 'All fields are required'
             });
         }
-        const product = await Product.create({title,description,category,brand,images,price,stock,colors,type});
+        const product = await Product.create({title,description,category,brand,images,price,stock,colors,type,discount,featured});
         res.status(201).json({
             success: true,
             message: 'Product created successfully',

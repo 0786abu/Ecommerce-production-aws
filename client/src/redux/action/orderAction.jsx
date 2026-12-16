@@ -1,7 +1,6 @@
 import { toast } from "../../components/toast/toast";
 import { createOrder, setAdminDelete, setAllOrders, setCreateLoading, setDelete, setError, setLoading, setMyOrders, setOrder, setUpdate } from "../slice/orderSlice"
 import axios from "axios";
-import { setUser } from "../slice/userSlice";
 
 export const orderCraete = (order,navigate)=>async(dispatch)=>{
     try {
@@ -77,9 +76,7 @@ export const Update_Order = (id,orderr)=>async(dispatch)=>{
             },
         })
         dispatch(setUpdate(data.orders));
-        dispatch(setUser(data.user))
         toast(data.message)
-        window.location.reload();
     } catch (error) {
         dispatch(setError(error?.response?.data?.message || error?.response?.data?.error));
         toast.error(error?.response?.data?.message || error?.response?.data?.error)

@@ -32,6 +32,7 @@ const productSlice = createSlice({
             state.createloading = false;
             state.error = null;
             state.products = state.products.map((product)=>product._id === action.payload._id? action.payload : product);
+            if(state.product?._id === action.payload._id) state.product = action.payload;
         },
         setDelete:(state,action)=>{
             state.createloading = false;

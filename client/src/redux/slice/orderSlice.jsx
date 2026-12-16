@@ -35,11 +35,8 @@ const orderSlice = createSlice({
         setUpdate:(state,action)=>{
             state.createloading = false;
             state.error = null;
-            const exist = state.orders.find(order=>order._id === action.payload._id);
-            if(exist){
-                state.orders = state.orders.map(order=>order._id === action.payload._id? action.payload : order);
-                state.order = action.payload;
-            }
+            state.orders = state.orders.map(order=>order._id === action.payload._id? action.payload : order);
+            state.order = action.payload;
         },
         setDelete:(state,action)=>{
             state.createloading = false;

@@ -75,9 +75,11 @@ export const Craete_Product = (productt)=>async(dispatch)=>{
         });
         dispatch(setCreate(data.product))
         toast(data.message)
+        return data.product
     } catch (error) {
         dispatch(setError(error?.response?.data?.message || error?.response?.data?.error))
        toast.error(error?.response?.data?.message || error?.response?.data?.error)
+       return null
     } finally{
         dispatch(setCreateLoading(false))
     }
@@ -93,9 +95,11 @@ export const Update_product = (productt,id)=>async(dispatch)=>{
         });
         dispatch(setUpdate(data.product))
         toast(data.message)
+        return data.product
     } catch (error) {
         dispatch(setError(error?.response?.data?.message || error?.response?.data?.error))
        toast.error(error?.response?.data?.message || error?.response?.data?.error)
+       return null
     } finally{
         dispatch(setCreateLoading(false))
     }

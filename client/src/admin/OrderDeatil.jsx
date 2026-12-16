@@ -1,232 +1,41 @@
-
-import { CheckCircleOutline, MenuOpen } from '@mui/icons-material';
-import Side_Bar from './Side_Bar';
+/* eslint-disable react/prop-types */
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Check, CircleDollarSign, MapPin, Package, Save, Truck } from 'lucide-react';
 import { Fetch_Order, Update_Order } from '../redux/action/orderAction';
-import { useParams } from 'react-router-dom';
-import Loader from '../components/Loader';
-const OrderDeatil = () => {
-    const {id} = useParams();
-    const [side, setSide] = useState(false); // Sidebar state
-    const {order,orderloading,createloading} = useSelector((state)=>state.Order);
-    const dispatch = useDispatch();
-    useEffect(()=>{
-        dispatch(Fetch_Order(id))
-    },[dispatch,id])
-    const [orderStatus, setOrderStatus] = useState("");
+import AdminLayout from './AdminLayout';
+import { dateLabel, fieldClass, money, panelClass, primaryButton, secondaryButton, StatusPill } from './adminUi';
 
-    useEffect(()=>{
-        setOrderStatus(order?.orderStatus);
-    },[order])
-    const stats = ["Processing", "Shipped", "Delivered"];
+const steps = ['Processing', 'Shipped', 'Delivered'];
+const Info = ({ label, value }) => <div className="flex items-start justify-between gap-4 border-b border-[#eef2ed] py-3 text-sm last:border-0"><span className="text-[#9aa69c]">{label}</span><span className="max-w-[60%] break-words text-right font-medium text-[#435748]">{value || '—'}</span></div>;
 
-    const handleupdate = (e)=>{
-        e.preventDefault();
-        dispatch(Update_Order(id,{orderStatus:orderStatus}));
-    }
-  return (
-   <div>
-     <div className="dashboard-wrapper">
-            <Side_Bar side={side} setSide={setSide}/>
-      <div className="dashboard-side min-h-screen ">
-        
-       <div className='my-2 bg-gray-800 p-2 min-[950px]:hidden text-white inline-block rounded-md'>
-            <MenuOpen onClick={() => setSide(!side)}/>
-        </div>
-       <div className="mt-2 text-center" data-aos="fade-right"  data-aos-easing="linear" data-aos-duration="1800">
-       <h2 className="text-2xl font-extrabold bg-gradient-to-tr from-cyan-300 via-cyan-100 inline-block px-16 rounded-full text-gray-600 py-4">Update Order</h2>
-       </div>
-     {order?.orderStatus==="Delivered" ? (<div className=' flex justify-center items-center min-h-[80vh]'>
-        <div>
-            <h2 className=' bg-green-500 text-xl font-[600] text-white p-2 rounded-md'><CheckCircleOutline sx={{marginRight:"10px"}}/>Order Completed</h2>
-        </div>
-      </div>):(
-          <div className="wrapper mt-6">
-          <div className="wrapper-1">
-              <div className="div">
-              {orderloading ? (<Loader/>):(
-              <div className="font-sans overflow-x-scroll border mx-4 mt-20 mb-10">
-              <table className="w-full bg-white">
-                <thead className="bg-gray-100 whitespace-nowrap">
-                  <tr>
-                    <th className="p-4 text-left text-xs font-semibold text-gray-800">
-                      Items Info
-                    </th>
-                    <th className="p-4 text-left text-xs font-semibold text-gray-800">
-                      PaymentInfo
-                    </th>
-                    <th className="p-4 text-left text-xs font-semibold text-gray-800">
-                      Order Status
-                    </th>
-                    <th className="p-4 text-left text-xs font-semibold text-gray-800">
-                      Del By User
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="whitespace-nowrap">
-                  <tr className="hover:bg-gray-50 ">
-                    <td className="p-4 text-[15px] text-gray-800">
-                      <div className="cards flex flex-col gap-2">
-                       {order?.orderItems?.map((cart,index)=>{
-                          return (
-                              <div key={index} className="card flex gap-6 items-center">
-                              <div className="img"><img src={cart.image} className="max-w-28 max-h-28 aspect-square" alt="" /></div>
-                              <div>
-                                <h3 className=" font-sans">{cart.title.slice(0,20)}...</h3>
-                                <div>
-                      <span className=" mr-2 font-[600] text-base">Price:</span><span className=" font-[300] font-sans">${cart.price}</span>
-                      </div>
-                      <div>
-                      <span className=" mr-2 font-[600] text-base">Quantity:</span><span className=" font-[300] font-sans">{cart.quantity}</span>
-                      </div>
-                              </div>
-                          </div>
-                          )
-                       })}
-                      </div>
-                    </td>
-                    <td className="p-4 text-[15px] text-gray-800">
-                      <div>
-                          <span className=" mr-2 font-[600] text-lg">id:</span><span className=" font-[300] font-sans">{order?.paymentInfo.id}</span>
-                      </div>
-                      <div>
-                      <span className=" mr-2 font-[600] text-lg">status:</span><span className=" font-[300] font-sans">{order?.paymentInfo.status}</span>
-                      </div>
-                    </td>
-                    <td className="p-4 text-[15px] text-gray-800">
-                      <div>
-                          <span className=" mr-2 font-[600] text-lg">Status:</span><span className={` font-[500] font-sans ${order?.orderStatus==="Processing"?"text-yellow-500":order?.orderStatus==="Shipped"?"text-yellow-700":"text-green-500"}`}>{order?.orderStatus}</span>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                     {order?.deletedby?.user===true ? "Yes":"No"}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          )}
-              </div>
-              <div className=' my-20 mx-10'>
-                  <h2 className=' text-2 font-[800] text-center my-6'>Shipping Info</h2>
-                  <div className=' grid grid-cols-2 gap-4'>
-                      <input
-                        type="text"
-                        placeholder="Title"
-                        name="role"
-                        disabled
-                        value={order?.shippingInfo?.name}
-                        className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                      />
-                  <input
-                    type="text"
-                    placeholder="Title"
-                    name="role"
-                    disabled
-                    value={order?.shippingInfo?.address}
-                    className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Title"
-                    name="role"
-                    disabled
-                    value={order?.shippingInfo?.city}
-                    className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Title"
-                    name="role"
-                    disabled
-                    value={order?.shippingInfo?.country}
-                    className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Title"
-                    name="role"
-                    disabled
-                    value={order?.shippingInfo?.postalCode}
-                    className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Title"
-                    name="role"
-                    disabled
-                    value={order?.shippingInfo?.state}
-                    className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                  />
-                  </div>
-              </div>
-              <div className=' my-20 mx-10'>
-                  <h2 className=' text-2 font-[800] text-center my-6'>Pricing Info</h2>
-                  <div className=' grid grid-cols-2 gap-4'>
-                     <div className=' space-y-1'>
-                      <label htmlFor="" className=' text-base font-[600] font-sans'>Items Price</label>
-                     <input
-                        type="text"
-                        placeholder="Title"
-                        name="role"
-                        disabled
-                        value={`$${order?.itemsPrice}`}
-                        className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                      />
-                     </div>
-                 <div>
-                 <label htmlFor="" className=' text-base font-[600] font-sans'>Tax Price</label>
-                 <input
-                    type="text"
-                    placeholder="Title"
-                    name="role"
-                    disabled
-                    value={`$${order?.taxPrice}`}
-                    className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                  />
-                 </div>
-                 <div>
-                 <label htmlFor="" className=' text-base font-[600] font-sans'>Shipping Price</label>
-                 <input
-                    type="text"
-                    placeholder="Title"
-                    name="role"
-                    disabled
-                    value={`$${order?.shippingPrice}`}
-                    className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                  />
-                 </div>
-                  <div>
-                  <label htmlFor="" className=' text-base font-[600] font-sans'>Total Price</label>
-                  <input
-                    type="text"
-                    placeholder="Title"
-                    name="role"
-                    disabled
-                    value={`$${order?.totalPrice}`}
-                    className="w-full py-2.5 px-4 text-gray-800 bg-gray-100 border focus:border-black focus:bg-transparent text-sm outline-none transition-all"
-                  />
-                  </div>
-                  </div>
-                  <div className=' mb-10 mt-10'>
-                      <h2 className=' text-2 font-[800] text-center my-6'>Update Order</h2>
-                     <form action="" onSubmit={handleupdate}>
-                     <select value={orderStatus} onChange={(e)=>setOrderStatus(e.target.value)} className=' w-full h-12 border outline-none' name="odrerStatus" id="">
-                          {stats.map((st)=> <option key={st} value={st}>{st}</option>  )}
-                      </select>
-                      <button type="submit" className='my-5 w-full px-5 py-2 text-white font-bold bg-blue-500 rounded-md'>{createloading ? "Loading...":"Update Order"}</button>
-                     </form>
-                  </div>
-              </div>
-          </div>
-         </div>
-     )}
-        </div>
-    </div>
-   </div>
-   
-  )
-}
+const OrderDetail = () => {
+  const { id } = useParams();
+  const dispatch = useDispatch();
+  const { order, orderloading, createloading } = useSelector((state) => state.Order);
+  const [draftStatus, setDraftStatus] = useState('');
+  useEffect(() => { dispatch(Fetch_Order(id)); }, [dispatch, id]);
+  useEffect(() => { if (order?._id === id) setDraftStatus(order.orderStatus); }, [order, id]);
+  const active = order?._id === id ? order : null;
+  const submit = (event) => { event.preventDefault(); if (draftStatus && draftStatus !== active?.orderStatus) dispatch(Update_Order(id, { orderStatus: draftStatus })); };
 
-export default OrderDeatil
+  return <AdminLayout title="Order details" subtitle={active ? `Order #${active._id?.slice(-8).toUpperCase()} · Placed ${dateLabel(active.createdAt)}` : 'Review and update this order.'} actions={<Link to="/admin/dashboard/allorders" className={secondaryButton}><ArrowLeft size={16} /> All orders</Link>}>
+    {orderloading && !active ? <div className="rounded-2xl bg-white p-12 text-center text-sm text-[#8d9b90]">Loading order...</div> : !active ? <div className="rounded-2xl bg-white p-12 text-center text-sm text-[#8d9b90]">Order not found.</div> : <>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-[#e9f5ec] p-5"><div className="flex items-center gap-4"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-[#11885a]"><Package size={23} /></span><div><p className="text-xs text-[#78937e]">Order status</p><strong className="text-lg font-semibold text-[#245236]">{active.orderStatus}</strong></div></div><StatusPill tone={active.orderStatus === 'Delivered' ? 'green' : 'amber'}>{active.orderStatus}</StatusPill></div>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(290px,0.8fr)]">
+        <div className="space-y-5">
+          <section className={`${panelClass} p-5 sm:p-7`}><div className="mb-6 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eaf5ed] text-[#16885a]"><Truck size={18} /></span><div><h2 className="text-base font-semibold text-[#2d4032]">Fulfillment progress</h2><p className="text-xs text-[#9da99f]">Current status of this order</p></div></div><div className="grid grid-cols-3 gap-1">{steps.map((step, index) => { const done = steps.indexOf(active.orderStatus) >= index; return <div key={step} className="min-w-0"><div className={`mb-3 flex h-1.5 rounded-full ${done ? 'bg-[#15935e]' : 'bg-[#e6ede6]'}`} /><div className="flex items-center gap-1.5"><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs ${done ? 'bg-[#15935e] text-white' : 'bg-[#edf1ed] text-[#9bab9d]'}`}>{done ? <Check size={13} /> : index + 1}</span><span className={`truncate text-[11px] font-medium ${done ? 'text-[#256446]' : 'text-[#a3afa5]'}`}>{step}</span></div></div>; })}</div></section>
+          <section className={panelClass}><div className="border-b border-[#eff2ee] p-5 sm:px-7"><h2 className="text-base font-semibold text-[#2d4032]">Order items</h2><p className="mt-1 text-xs text-[#9da99f]">{active.orderItems?.length || 0} item(s) in this order</p></div><div className="divide-y divide-[#f0f3ef]">{active.orderItems?.map((item, index) => <div key={item._id || index} className="flex items-center gap-4 p-5 sm:px-7"><span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#f3f7f3]">{item.image ? <img src={item.image} alt="" className="h-full w-full object-contain" /> : <Package size={23} className="text-[#8ca695]" />}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-[#2d4333]">{item.title}</p><p className="mt-1 text-xs text-[#94a196]">{item.color || 'Standard'} · Qty {item.quantity}</p></div><strong className="shrink-0 text-sm text-[#334b39]">{money(item.price * item.quantity)}</strong></div>)}</div></section>
+          <section className={`${panelClass} p-5 sm:p-7`}><div className="mb-3 flex items-center gap-2"><MapPin size={18} className="text-[#16885a]" /><h2 className="text-base font-semibold text-[#2d4032]">Shipping details</h2></div><div className="grid gap-x-8 sm:grid-cols-2"><Info label="Recipient" value={active.shippingInfo?.name} /><Info label="Address" value={active.shippingInfo?.address} /><Info label="City" value={active.shippingInfo?.city} /><Info label="State" value={active.shippingInfo?.state} /><Info label="Postal code" value={active.shippingInfo?.postalCode} /><Info label="Country" value={active.shippingInfo?.country} /></div></section>
+        </div>
+        <div className="space-y-5">
+          <section className={`${panelClass} p-5 sm:p-7`}><div className="mb-3 flex items-center gap-2"><CircleDollarSign size={18} className="text-[#16885a]" /><h2 className="text-base font-semibold text-[#2d4032]">Payment summary</h2></div><Info label="Items" value={money(active.itemsPrice)} /><Info label="Tax" value={money(active.taxPrice)} /><Info label="Shipping" value={money(active.shippingPrice)} /><div className="mt-4 flex items-center justify-between rounded-xl bg-[#eaf5ed] p-4"><span className="text-sm font-semibold text-[#356246]">Total</span><strong className="text-xl text-[#245438]">{money(active.totalPrice)}</strong></div><div className="mt-4"><Info label="Payment status" value={active.paymentInfo?.status} /><Info label="Payment ID" value={active.paymentInfo?.id} /><Info label="Removed by user" value={active.deletedby?.user ? 'Yes' : 'No'} /></div></section>
+          <section className={`${panelClass} p-5 sm:p-7`}><h2 className="text-base font-semibold text-[#2d4032]">Update order</h2><p className="mt-1 text-xs leading-5 text-[#9aa79d]">Move the order through the fulfillment stages.</p>{active.orderStatus === 'Delivered' ? <div className="mt-5 rounded-xl bg-[#eaf6ed] p-4 text-sm font-medium text-[#2b7b4b]">This order has been delivered.</div> : <form onSubmit={submit} className="mt-5 space-y-4"><label className="block text-xs font-semibold text-[#647568]">Order status<select value={draftStatus} onChange={(event) => setDraftStatus(event.target.value)} className={`${fieldClass} mt-2`}>{steps.map((step) => <option key={step} value={step}>{step}</option>)}</select></label><button type="submit" disabled={createloading || !draftStatus || draftStatus === active.orderStatus} className={`${primaryButton} w-full`}><Save size={16} />{createloading ? 'Updating...' : 'Save status'}</button></form>}</section>
+        </div>
+      </div>
+    </>}
+  </AdminLayout>;
+};
+
+export default OrderDetail;

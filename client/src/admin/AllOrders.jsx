@@ -1,133 +1,31 @@
-
-import { MenuOpen } from '@mui/icons-material';
-import Side_Bar from './Side_Bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Delete_Admin_Order, Fetch_All_Orders } from '../redux/action/orderAction';
-import Loader from '../components/Loader';
 import { Link } from 'react-router-dom';
-const AllOrdres = () => {
-    const [side, setSide] = useState(false); // Sidebar state
+import { ArrowUpRight, Clock3, Eye, PackageCheck, ShoppingBag, Trash2 } from 'lucide-react';
+import { Delete_Admin_Order, Fetch_All_Orders } from '../redux/action/orderAction';
+import AdminLayout from './AdminLayout';
+import { dateLabel, DeleteDialog, EmptyState, money, panelClass, SearchField, StatusPill } from './adminUi';
 
-    const {orderloading,orders,createloading} = useSelector((state)=>state.Order);
-    const dispatch = useDispatch();
+const statusTone = (status) => status === 'Delivered' ? 'green' : status === 'Shipped' ? 'amber' : 'gray';
 
-    useEffect(()=>{
-        dispatch(Fetch_All_Orders());
-    },[dispatch])
-    const handledelete = (id)=>{
-        dispatch(Delete_Admin_Order(id))
-    }
+const AllOrders = () => {
+  const dispatch = useDispatch();
+  const { orders = [], orderloading, createloading } = useSelector((state) => state.Order);
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('All statuses');
+  const [deleteItem, setDeleteItem] = useState(null);
+  useEffect(() => { dispatch(Fetch_All_Orders()); }, [dispatch]);
+  const filtered = useMemo(() => orders.filter((order) => (status === 'All statuses' || order.orderStatus === status) && `${order._id} ${order.shippingInfo?.name} ${order.orderItems?.map((item) => item.title).join(' ')}`.toLowerCase().includes(query.toLowerCase())), [orders, query, status]);
+  const remove = async () => { await dispatch(Delete_Admin_Order(deleteItem._id)); setDeleteItem(null); };
 
-  return (
-   <div>
-     <div className="dashboard-wrapper">
-            <Side_Bar side={side} setSide={setSide}/>
-      <div className="dashboard-side min-h-screen ">
-        
-       <div className='my-2 bg-gray-800 p-2 min-[950px]:hidden text-white inline-block rounded-md'>
-            <MenuOpen onClick={() => setSide(!side)}/>
-        </div>
-       <div className="mt-2 text-center" data-aos="fade-right"  data-aos-easing="linear" data-aos-duration="1800">
-       <h2 className="text-2xl font-extrabold bg-gradient-to-tr from-cyan-300 via-cyan-100 inline-block px-16 rounded-full text-gray-600 py-4">Admin Dashboard</h2>
-       </div>
-       <div className="wrapper mt-6">
-        <div className=' w-full'>
-        {orderloading ? (<Loader/>): orders?.length===0 ? (<div className=' flex justify-center items-center h-[60vh]'>
-            <h2 className=' text-2xl font-bold font-sans'>No Orders</h2>
-        </div>):(
-            <div className="font-sans overflow-x-scroll border mx-4 mt-20 mb-10">
-            <table className="w-full bg-white">
-              <thead className="bg-gray-100 whitespace-nowrap">
-                <tr>
-                  <th className="p-4 text-left text-xs font-semibold text-gray-800">
-                    No
-                  </th>
-                  <th className="p-4 text-left text-xs font-semibold text-gray-800">
-                    Items Info
-                  </th>
-                  <th className="p-4 text-left text-xs font-semibold text-gray-800">
-                    PaymentInfo
-                  </th>
-                  <th className="p-4 text-left text-xs font-semibold text-gray-800">
-                    Order Status
-                  </th>
-                  <th className="p-4 text-left text-xs font-semibold text-gray-800">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="whitespace-nowrap">
-                {orders?.map((item,index)=>{
-                    return (
-                        <tr key={index} className="hover:bg-gray-50 ">
-                  <td className="p-4 text-[15px] text-gray-800">
-                    {index+1}
-                  </td>
-                  <td className="p-4 text-[15px] text-gray-800">
-                    <div className="cards flex flex-col gap-2">
-                     {item.orderItems.map((cart,index)=>{
-                        return (
-                            <div key={index} className="card flex gap-6 items-center">
-                            <div className="img"><img src={cart.image} className="max-w-28 max-h-28 aspect-square" alt="" /></div>
-                            <div>
-                              <h3 className=" font-sans">{cart.title.slice(0,20)}...</h3>
-                              <div>
-                    <span className=" mr-2 font-[600] text-base">Price:</span><span className=" font-[300] font-sans">${cart.price}</span>
-                    </div>
-                    <div>
-                    <span className=" mr-2 font-[600] text-base">Quantity:</span><span className=" font-[300] font-sans">{cart.quantity}</span>
-                    </div>
-                            </div>
-                        </div>
-                        )
-                     })}
-                    </div>
-                  </td>
-                  <td className="p-4 text-[15px] text-gray-800">
-                    <div>
-                        <span className=" mr-2 font-[600] text-lg">id:</span><span className=" font-[300] font-sans">{item.paymentInfo.id}</span>
-                    </div>
-                    <div>
-                    <span className=" mr-2 font-[600] text-lg">status:</span><span className=" font-[300] font-sans">{item.paymentInfo.status}</span>
-                    </div>
-                  </td>
-                  <td className="p-4 text-[15px] text-gray-800">
-                    <div>
-                        <span className=" mr-2 font-[600] text-lg">Status:</span><span className={` font-[500] font-sans ${item.orderStatus==="Processing"?"text-yellow-500":item.orderStatus==="Shipped"?"text-yellow-700":"text-green-500"}`}>{item.orderStatus}</span>
-                    </div>
-                  </td>
-                  <td className="p-4">
-                   <Link to={`/admin/dashboard/orderdetail/${item._id}`}>
-                   <button className="mr-4" title="Edit">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="w-5 fill-blue-500 hover:fill-blue-700" viewBox="0 0 348.882 348.882">
-                        <path d="m333.988 11.758-.42-.383A43.363 43.363 0 0 0 304.258 0a43.579 43.579 0 0 0-32.104 14.153L116.803 184.231a14.993 14.993 0 0 0-3.154 5.37l-18.267 54.762c-2.112 6.331-1.052 13.333 2.835 18.729 3.918 5.438 10.23 8.685 16.886 8.685h.001c2.879 0 5.693-.592 8.362-1.76l52.89-23.138a14.985 14.985 0 0 0 5.063-3.626L336.771 73.176c16.166-17.697 14.919-45.247-2.783-61.418zM130.381 234.247l10.719-32.134.904-.99 20.316 18.556-.904.99-31.035 13.578zm184.24-181.304L182.553 197.53l-20.316-18.556L294.305 34.386c2.583-2.828 6.118-4.386 9.954-4.386 3.365 0 6.588 1.252 9.082 3.53l.419.383c5.484 5.009 5.87 13.546.861 19.03z" data-original="#000000" />
-                        <path d="M303.85 138.388c-8.284 0-15 6.716-15 15v127.347c0 21.034-17.113 38.147-38.147 38.147H68.904c-21.035 0-38.147-17.113-38.147-38.147V100.413c0-21.034 17.113-38.147 38.147-38.147h131.587c8.284 0 15-6.716 15-15s-6.716-15-15-15H68.904C31.327 32.266.757 62.837.757 100.413v180.321c0 37.576 30.571 68.147 68.147 68.147h181.798c37.576 0 68.147-30.571 68.147-68.147V153.388c.001-8.284-6.715-15-14.999-15z" data-original="#000000" />
-                      </svg>
-                    </button>
-                   </Link>
-                    <button disabled={createloading} onClick={()=>handledelete(item._id)} className={` mr-4 ${createloading ? "cursor-not-allowed":""}`} title="Delete">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="w-5 fill-red-500 hover:fill-red-700" viewBox="0 0 24 24">
-                        <path d="M19 7a1 1 0 0 0-1 1v11.191A1.92 1.92 0 0 1 15.99 21H8.01A1.92 1.92 0 0 1 6 19.191V8a1 1 0 0 0-2 0v11.191A3.918 3.918 0 0 0 8.01 23h7.98A3.918 3.918 0 0 0 20 19.191V8a1 1 0 0 0-1-1Zm1-3h-4V2a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v2H4a1 1 0 0 0 0 2h16a1 1 0 0 0 0-2ZM10 4V3h4v1Z" data-original="#000000" />
-                        <path d="M11 17v-7a1 1 0 0 0-2 0v7a1 1 0 0 0 2 0Zm4 0v-7a1 1 0 0 0-2 0v7a1 1 0 0 0 2 0Z" data-original="#000000" />
-                      </svg>
-                    </button>
-                  </td>
-                </tr>
-                    )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        </div>
+  return <AdminLayout title="Orders" subtitle="Track purchases, fulfillment and payment status.">
+    <div className="mb-5 grid gap-3 sm:grid-cols-3">{[{ label: 'Total orders', value: orders.length, icon: ShoppingBag }, { label: 'Processing', value: orders.filter((item) => item.orderStatus === 'Processing').length, icon: Clock3 }, { label: 'Delivered', value: orders.filter((item) => item.orderStatus === 'Delivered').length, icon: PackageCheck }].map(({ label, value, icon: Icon }) => <div key={label} className={`${panelClass} flex items-center gap-4 p-4`}><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#eaf5ee] text-[#17885a]"><Icon size={20} /></span><div><p className="text-xs text-[#8b998d]">{label}</p><strong className="text-xl font-bold text-[#2d4233]">{value}</strong></div></div>)}</div>
+    <section className={panelClass}><div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eef1ed] p-5"><div><h2 className="text-base font-semibold text-[#2b392e]">All orders <span className="text-sm font-normal text-[#9da99e]">({filtered.length})</span></h2><p className="mt-1 text-xs text-[#9ba79d]">Review orders and update their fulfillment status</p></div><div className="flex w-full flex-wrap gap-2 sm:w-auto"><div className="min-w-[210px] flex-1"><SearchField value={query} onChange={setQuery} placeholder="Search orders" /></div><select aria-label="Filter status" value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-xl border border-[#e2e9e3] bg-white px-3 py-2.5 text-xs text-[#59705f] outline-none"><option>All statuses</option><option>Processing</option><option>Shipped</option><option>Delivered</option></select></div></div>
+      {orderloading && !orders.length ? <div className="p-10 text-center text-sm text-[#8b9a8e]">Loading orders...</div> : !filtered.length ? <EmptyState title="No orders found" description="There are no orders matching the selected filters." /> : <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left"><thead className="bg-[#f8faf8] text-[11px] uppercase tracking-[0.1em] text-[#9aa89d]"><tr>{['Order', 'Customer & items', 'Date', 'Total', 'Payment', 'Status', 'Actions'].map((head) => <th key={head} className="px-5 py-3.5 font-semibold">{head}</th>)}</tr></thead><tbody className="divide-y divide-[#f0f3ef]">{filtered.map((order) => <tr key={order._id} className="hover:bg-[#fbfdfb]"><td className="px-5 py-4 text-xs font-semibold text-[#248352]">#{order._id?.slice(-8).toUpperCase()}</td><td className="px-5 py-4"><div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#f2f6f2]">{order.orderItems?.[0]?.image ? <img src={order.orderItems[0].image} alt="" loading="lazy" className="h-full w-full object-contain" /> : <ShoppingBag size={18} className="text-[#84a58b]" />}</span><div><p className="max-w-[190px] truncate text-sm font-semibold text-[#304334]">{order.shippingInfo?.name || 'Customer'}</p><p className="max-w-[190px] truncate text-xs text-[#9ba89d]">{order.orderItems?.length || 0} item(s) · {order.orderItems?.[0]?.title}</p></div></div></td><td className="px-5 py-4 text-xs text-[#7b8b7e]">{dateLabel(order.createdAt)}</td><td className="px-5 py-4 text-sm font-semibold text-[#324b39]">{money(order.totalPrice)}</td><td className="px-5 py-4"><StatusPill tone={order.paymentInfo?.status === 'succeeded' || order.paymentInfo?.status === 'Paid' ? 'green' : 'gray'}>{order.paymentInfo?.status || 'Pending'}</StatusPill></td><td className="px-5 py-4"><StatusPill tone={statusTone(order.orderStatus)}>{order.orderStatus}</StatusPill></td><td className="px-5 py-4"><div className="flex gap-1"><Link to={`/admin/dashboard/orderdetail/${order._id}`} aria-label={`View order ${order._id}`} title="View / edit order" className="rounded-lg p-2 text-[#748e78] hover:bg-[#eaf5ee] hover:text-[#138859]"><Eye size={17} /></Link><button type="button" onClick={() => setDeleteItem(order)} aria-label={`Delete order ${order._id}`} title="Delete order" className="rounded-lg p-2 text-[#b48c87] hover:bg-[#fff1ef] hover:text-[#b8554e]"><Trash2 size={17} /></button></div></td></tr>)}</tbody></table></div>}
+      <div className="flex justify-between border-t border-[#eef1ed] px-5 py-4 text-xs text-[#9ca89e]"><span>Showing {filtered.length} of {orders.length} orders</span><ArrowUpRight size={16} /></div>
+    </section>
+    <DeleteDialog item={deleteItem ? `order #${deleteItem._id?.slice(-8).toUpperCase()}` : null} label="order" busy={createloading} onCancel={() => setDeleteItem(null)} onConfirm={remove} />
+  </AdminLayout>;
+};
 
-       </div>
-        </div>
-    </div>
-   </div>
-   
-  )
-}
-
-export default AllOrdres
+export default AllOrders;

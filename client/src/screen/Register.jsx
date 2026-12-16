@@ -1,105 +1,123 @@
 import { useEffect, useState } from "react"
-import { useDispatch, useSelector } from "react-redux";
-import { setLoading } from "../redux/slice/userSlice";
-import { Registerr } from "../redux/action/userAction";
-import { toast } from "react-toastify";
-import { Link, useNavigate } from "react-router-dom";
-
+import { useDispatch, useSelector } from "react-redux"
+import { Eye, EyeOff, ImagePlus } from "lucide-react"
+import { toast } from "../components/toast/toast"
+import { Link, useNavigate } from "react-router-dom"
+import { Registerr } from "../redux/action/userAction"
+import AuthLayout from "./AuthLayout"
 
 const Register = () => {
-    const {loading} = useSelector((state)=>state.Auth)
-    const user = JSON.parse(localStorage.getItem("user"))
-    const navigate = useNavigate()
-    useEffect(() => {
-        if (user?.name) {
-            navigate("/");
-        }
-    }, [user, navigate]);
-    const [userData, setUserData] = useState({
-        name:"",
-        email:"",
-        password:"",
-    })
-    const dispatch = useDispatch();
-    const [profile, setProfile] = useState(null);
-    const [prev, setPrev] = useState(null);
-    const handlechange = (e)=>{
-        const file = e.target.files[0];
-            setProfile(file);
-            setPrev(URL.createObjectURL(file));
+  const { loading } = useSelector((state) => state.Auth)
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const [userData, setUserData] = useState({ name: "", email: "", password: "" })
+  const [profile, setProfile] = useState(null)
+  const [preview, setPreview] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [uploading, setUploading] = useState(false)
+
+  useEffect(() => {
+    try {
+      if (JSON.parse(localStorage.getItem("user"))?.name) navigate("/", { replace: true })
+    } catch {
+      // A stale local session should not prevent registration.
+    }
+  }, [navigate])
+
+  useEffect(() => {
+    if (!profile) return undefined
+    const objectUrl = URL.createObjectURL(profile)
+    setPreview(objectUrl)
+    return () => URL.revokeObjectURL(objectUrl)
+  }, [profile])
+
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image file.")
+      event.target.value = ""
+      return
+    }
+    setProfile(file)
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (!profile) {
+      toast.error("Please add a profile photo to create your account.")
+      return
     }
 
-    const uploadimage = async()=>{
-        const data = new FormData();
-        data.append("file",profile);
-        data.append("upload_preset", "profile_burger");
-        dispatch(setLoading())
-        try {
-            const response = await fetch('https://api.cloudinary.com/v1_1/dvshyja15/image/upload', {
-              method: 'POST',
-              body: data,
-            });
-            const url = await response.json();
-            return url.secure_url;
-          } catch (error) {
-            console.log(error);
-          } finally {
-            dispatch(setLoading(false))
-          }
+    setUploading(true)
+    try {
+      const formData = new FormData()
+      formData.append("file", profile)
+      formData.append("upload_preset", "profile_burger")
+      const response = await fetch("https://api.cloudinary.com/v1_1/dvshyja15/image/upload", {
+        method: "POST",
+        body: formData,
+      })
+      if (!response.ok) throw new Error("Photo upload failed. Please try again.")
+      const { secure_url: profileUrl } = await response.json()
+      if (!profileUrl) throw new Error("Photo upload failed. Please try again.")
+      await dispatch(Registerr({ ...userData, profile: profileUrl }, navigate))
+    } catch (error) {
+      toast.error(error.message || "Could not create your account. Please try again.")
+    } finally {
+      setUploading(false)
     }
-    const handleSubmit = async(e)=>{
-        e.preventDefault();
-        try {
-            const url = await uploadimage();
-            const updatedUserData = { ...userData, profile: url };
-            dispatch(Registerr(updatedUserData,navigate))
-        } catch (error) {
-            toast.error(error)
-        }
-    }
+  }
+
+  const busy = uploading || loading
+
   return (
-    <div className=" flex justify-center bg-[url('/images/register1.jpg')] bg-current bg-no-repeat bg-center items-center min-h-screen">
-     <div className=" justify-center border my-10 border-gray-300 rounded-2xl font-[sans-serif] backdrop-blur-lg max-[400px]:w-full w-[350px] sm:w-[500px] max-[400px]:mx-2 mx-auto p-4">
-  <div className="max-w-md w-full mx-auto p-2 md:p-8">
-    <div className="text-center my-2">
-      <img src={prev ? prev : "https://photo4express.fr/storage/2021/06/Hamid-400x400.jpg"} className=" w-20 h-20 rounded-full object-cover m-auto" alt="" />
-    </div>
-    <form onSubmit={handleSubmit} className="">
-      <div className="space-y-6">
-      <div>
-          <label className="text-gray-800 text-sm mb-2 block">Name</label>
-          <input name="name" type="text" value={userData.name} onChange={(e)=>setUserData({...userData,name:e.target.value})} className="text-gray-800 bg-white border border-gray-300 w-full text-sm px-4 py-3 rounded-md outline-blue-500" placeholder="Enter Name" />
-        </div>
-        <div>
-          <label className="text-gray-800 text-sm mb-2 block">Email</label>
-          <input name="email" type="email" value={userData.email} onChange={(e)=>setUserData({...userData,email:e.target.value})}  className="text-gray-800 bg-white border border-gray-300 w-full text-sm px-4 py-3 rounded-md outline-blue-500" placeholder="Enter email" />
-        </div>
-        <div>
-          <label className="text-gray-800 text-sm mb-2 block">Password</label>
-          <input name="password" type="password" value={userData.password} onChange={(e)=>setUserData({...userData,password:e.target.value})}  className="text-gray-800 bg-white border border-gray-300 w-full text-sm px-4 py-3 rounded-md outline-blue-500" placeholder="Enter password" />
-        </div>
-          <div>
-          <input type="file" onChange={handlechange}
-        className="w-full text-gray-500 font-medium text-base bg-gray-100 file:cursor-pointer cursor-pointer file:border-0 file:py-2.5 file:px-4 file:mr-4 file:bg-gray-800 file:hover:bg-gray-700 file:text-white rounded" />
-          </div>
-        <div className="flex items-center">
-          <input id="remember-me" name="remember-me" type="checkbox" className="h-4 w-4 shrink-0 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" />
-          <label htmlFor="remember-me" className="text-white ml-3 block text-sm">
-            I accept the <a href="javascript:void(0);" className="text-blue-600 font-semibold hover:underline ml-1">Terms and Conditions</a>
-          </label>
-        </div>
+    <AuthLayout
+      variant="register"
+      title={<>A smarter<br />everyday begins here<span className="auth-heading-dot">.</span></>}
+      description="Join Gadget and discover your next favorite."
+    >
+      <div className="auth-form-heading">
+        <span className="auth-form-eyebrow">JOIN THE COMMUNITY</span>
+        <h2>Create your account<span className="auth-heading-dot">.</span></h2>
+        <p>A few details and you’re on your way to better tech.</p>
       </div>
-      <div className="!mt-8">
-        <button type="submit" className="w-full py-3 px-4 text-sm tracking-wider font-semibold rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none">
-          {loading ? "Loading...":"Create an account"}
-        </button>
-      </div>
-      <p className="text-white text-sm mt-6 text-center">Already have an account? <Link to="/login" className="text-blue-600 font-semibold hover:underline ml-1">Login here</Link></p>
-    </form>
-  </div>
-</div>
 
-    </div>
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <div className="auth-field">
+          <label htmlFor="register-name">Full name</label>
+          <input id="register-name" name="name" type="text" autoComplete="name" required value={userData.name} onChange={(event) => setUserData({ ...userData, name: event.target.value })} placeholder="Your full name" />
+        </div>
+        <div className="auth-field">
+          <label htmlFor="register-email">Email address</label>
+          <input id="register-email" name="email" type="email" autoComplete="email" required value={userData.email} onChange={(event) => setUserData({ ...userData, email: event.target.value })} placeholder="you@example.com" />
+        </div>
+        <div className="auth-field">
+          <label htmlFor="register-password">Password</label>
+          <div className="auth-password-field">
+            <input id="register-password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" required value={userData.password} onChange={(event) => setUserData({ ...userData, password: event.target.value })} placeholder="Create a password" />
+            <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+        </div>
+
+        <div className="auth-photo-field">
+          <div className="auth-photo-heading"><span>Profile photo</span><small>Required</small></div>
+          <div className="auth-photo-row">
+            <div className="auth-photo-avatar">{preview ? <img src={preview} alt="Selected profile preview" /> : <ImagePlus size={23} strokeWidth={1.7} />}</div>
+            <div className="auth-photo-copy"><strong>{profile ? profile.name : "Add a profile photo"}</strong><span>{profile ? "Photo ready to upload" : "Make your account yours"}</span></div>
+            <label className="auth-photo-button" htmlFor="register-photo">{profile ? "Change" : "Choose photo"}</label>
+            <input id="register-photo" name="profile" type="file" accept="image/*" onChange={handlePhotoChange} />
+          </div>
+        </div>
+
+        <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Creating account..." : "Create account"}</button>
+      </form>
+
+      <p className="auth-switch">Already have an account? <Link to="/login">Sign in <span aria-hidden="true">↗</span></Link></p>
+      <div className="auth-form-footer"><span /> Curated tech. Better living. <span /></div>
+    </AuthLayout>
   )
 }
 

@@ -56,6 +56,7 @@ const productSlice = createSlice({
         setRating:(state,action)=>{
             state.loading = false;
             state.error = null;
+            state.product = action.payload;
             state.products = state.products.map((product)=>product._id === action.payload._id? action.payload: product);
         },
         setLoading:(state)=>{
@@ -83,6 +84,9 @@ const productSlice = createSlice({
         },
         setError:(state,action)=>{
             state.error = action.payload;
+            state.loading = false;
+            state.popularloading = false;
+            state.discloading = false;
         }
     }
 })

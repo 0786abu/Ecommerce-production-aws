@@ -1,6 +1,6 @@
 import axios from "axios";
 import { addToCart, removeFromCart, setCarts, setDecrement, setError, setIncrement, setInDecLoading, setLoading } from "../slice/cartSlice";
-import { toast } from "react-toastify";
+import { toast } from "../../components/toast/toast";
 
 
 
@@ -8,7 +8,7 @@ import { toast } from "react-toastify";
 export const Fetch_Carts = ()=>async(dispatch)=>{
     dispatch(setLoading());
     try {
-        const {data} = await axios.get("/api/cart/carts",{
+        const {data} = await axios.get("http://localhost:4800/cart/carts",{
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -25,7 +25,7 @@ export const Fetch_Carts = ()=>async(dispatch)=>{
 export const Add_to_Cart = (Item)=>async(dispatch)=>{
     dispatch(setLoading());
     try {
-        const {data} = await axios.post("/api/cart/create",Item,{
+        const {data} = await axios.post("http://localhost:4800/cart/create",Item,{
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -43,7 +43,7 @@ export const Add_to_Cart = (Item)=>async(dispatch)=>{
 export const Increment_Item = (id)=>async(dispatch)=>{
     dispatch(setInDecLoading());
     try {
-        const {data} = await axios.put(`/api/cart/increment/${id}`,{},{
+        const {data} = await axios.put(`http://localhost:4800/cart/increment/${id}`,{},{
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -61,7 +61,7 @@ export const Increment_Item = (id)=>async(dispatch)=>{
 export const Decrement_Item = (id)=>async(dispatch)=>{
     dispatch(setInDecLoading());
     try {
-        const {data} = await axios.put(`/api/cart/decrement/${id}`,{},{
+        const {data} = await axios.put(`http://localhost:4800/cart/decrement/${id}`,{},{
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -81,7 +81,7 @@ export const Decrement_Item = (id)=>async(dispatch)=>{
 export const Remove_Cartt = (id)=>async(dispatch)=>{
     dispatch(setInDecLoading())
     try {
-        const {data} = await axios.delete(`/api/cart/delete/${id}`,{
+        const {data} = await axios.delete(`http://localhost:4800/cart/delete/${id}`,{
             withCredentials: true
         })
         dispatch(removeFromCart(data.cart));

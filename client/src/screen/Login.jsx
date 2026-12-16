@@ -1,59 +1,63 @@
 import { useEffect, useState } from "react"
-import { useDispatch, useSelector } from "react-redux";
-import { Login_user } from "../redux/action/userAction";
-import { Link, useNavigate } from "react-router-dom";
-
+import { useDispatch, useSelector } from "react-redux"
+import { Eye, EyeOff } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
+import { Login_user } from "../redux/action/userAction"
+import AuthLayout from "./AuthLayout"
 
 const Login = () => {
-    const {loading} = useSelector((state)=>state.Auth)
-    const navigate = useNavigate()
-    const user = JSON.parse(localStorage.getItem("user"))
-    useEffect(() => {
-        if (user?.name) {
-            navigate("/");
-        }
-    }, [user, navigate]);
-    const [email, setEmail] = useState("")
-    const [password, setPassword] = useState("")
-    const dispatch = useDispatch();    
-    const handleSubmit = async(e)=>{
-        e.preventDefault();
-        const userData = {email,password}
-        dispatch(Login_user(userData,navigate))
-    }
-  return (
-    <div className=" flex justify-center bg-[url('/images/login1.jpg')] bg-no-repeat bg-cover bg-center items-center min-h-screen">
-     <div className=" justify-center border border-gray-300 rounded-2xl backdrop-blur-lg font-[sans-serif] max-[400px]:w-full w-[350px] sm:w-[500px] mx-auto max-[400px]:mx-2 p-4">
-  <div className="max-w-md w-full mx-auto p-2 md:p-8">
-    <h2 className=" my-4 text-2xl font-[800] font-sans text-center text-white">Login Here</h2>
-    <form onSubmit={handleSubmit}>
-      <div className="space-y-6">
-        <div>
-          <label className="text-white text-sm mb-2 block">Email</label>
-          <input name="email" type="email" value={email} onChange={(e)=>setEmail(e.target.value)}  className="text-gray-800 bg-white border border-gray-300 w-full text-sm px-4 py-3 rounded-md outline-blue-500" placeholder="Enter email" />
-        </div>
-        <div>
-          <label className="text-white text-sm mb-2 block">Password</label>
-          <input name="password" type="password" value={password} onChange={(e)=>setPassword(e.target.value)}  className="text-gray-800 bg-white border border-gray-300 w-full text-sm px-4 py-3 rounded-md outline-blue-500" placeholder="Enter password" />
-        </div>
-        <div className="flex items-center">
-          <input id="remember-me" name="remember-me" type="checkbox" className="h-4 w-4 shrink-0 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" />
-          <label htmlFor="remember-me" className="text-gray-800 ml-3 block text-sm">
-            I accept the <a href="javascript:void(0);" className="text-blue-600 font-semibold hover:underline ml-1">Terms and Conditions</a>
-          </label>
-        </div>
-      </div>
-      <div className="!mt-8">
-        <button type="submit" className="w-full py-3 px-4 text-sm tracking-wider font-semibold rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none">
-          {loading ? "Loading...":"Login"}
-        </button>
-      </div>
-      <p className="text-white text-sm mt-6 text-center">have an no account? <Link to="/register" className="text-blue-600 font-semibold hover:underline ml-1">Register here</Link></p>
-    </form>
-  </div>
-</div>
+  const { loading } = useSelector((state) => state.Auth)
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
 
-    </div>
+  useEffect(() => {
+    try {
+      if (JSON.parse(localStorage.getItem("user"))?.name) navigate("/", { replace: true })
+    } catch {
+      // A stale local session should not prevent access to the sign-in page.
+    }
+  }, [navigate])
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    dispatch(Login_user({ email, password }, navigate))
+  }
+
+  return (
+    <AuthLayout
+      variant="login"
+      title={<>Good tech<br />starts here<span className="auth-heading-dot">.</span></>}
+      description="Premium electronics, curated for a smarter everyday."
+    >
+      <div className="auth-form-heading">
+        <span className="auth-form-eyebrow">YOUR ACCOUNT</span>
+        <h2>Welcome back<span className="auth-heading-dot">.</span></h2>
+        <p>Sign in to your account and pick up where you left off.</p>
+      </div>
+
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <div className="auth-field">
+          <label htmlFor="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+        </div>
+        <div className="auth-field">
+          <label htmlFor="login-password">Password</label>
+          <div className="auth-password-field">
+            <input id="login-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" />
+            <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+        </div>
+        <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
+      </form>
+
+      <p className="auth-switch">New to Gadget? <Link to="/register">Create an account <span aria-hidden="true">↗</span></Link></p>
+      <div className="auth-form-footer"><span /> Curated tech. Better living. <span /></div>
+    </AuthLayout>
   )
 }
 

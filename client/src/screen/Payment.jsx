@@ -5,7 +5,7 @@ import KeyIcon from '@mui/icons-material/Key';
 import { useEffect, useRef } from "react";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-toastify";
+import { toast } from "../components/toast/toast";
 import { useNavigate } from "react-router-dom";
 import { Fetch_Carts } from "../redux/action/cartAction";
 import { orderCraete } from "../redux/action/orderAction";
@@ -70,7 +70,7 @@ const Payment = () => {
         dispatch(setCreateLoading(true))
         payBtn.current.disabled = true;
         try {
-            const {data} = await axios.post("/api/payment/payment",paymentData,{
+            const {data} = await axios.post("http://localhost:4800/payment/payment",paymentData,{
                 withCredentials: true,
                 headers:{
                     "Content-Type":"application/json"

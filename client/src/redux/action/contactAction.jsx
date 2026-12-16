@@ -1,12 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
 import axios from "axios"
 import { setContacts, setCraeteContact, setCreateLoading, setDelete, setError, setLoading } from "../slice/contactSlice";
-import { toast } from "react-toastify";
+import { toast } from "../../components/toast/toast";
 
 export const CreateContact = (contactt)=>async(dispatch)=>{
     dispatch(setCreateLoading())
     try {
-        const {data} = await axios.post("/api/contact/create",contactt,{
+        const {data} = await axios.post("http://localhost:4800/contact/create",contactt,{
             withCredentials: true,
             headers: {
                 'Content-Type': 'application/json',
@@ -25,7 +25,7 @@ export const CreateContact = (contactt)=>async(dispatch)=>{
 export const Fetch_Contacts = ()=>async(dispatch)=>{
     dispatch(setLoading())
     try {
-        const {data} = await axios.get("/api/contact/contacts",{
+        const {data} = await axios.get("http://localhost:4800/contact/contacts",{
             withCredentials: true
         });
         dispatch(setContacts(data.contacts));
@@ -38,7 +38,7 @@ export const Fetch_Contacts = ()=>async(dispatch)=>{
 export const Delete_Contact = (id)=>async(dispatch)=>{
     dispatch(setCreateLoading())
     try {
-        const {data} = await axios.delete(`/api/contact/delete/${id}`,{
+        const {data} = await axios.delete(`http://localhost:4800/contact/delete/${id}`,{
             withCredentials: true
         });
         dispatch(setDelete(data.contact))

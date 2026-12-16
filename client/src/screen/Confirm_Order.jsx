@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { Fetch_Carts } from "../redux/action/cartAction";
 import { Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "../components/toast/toast";
 
 
 const Confirm_Order = () => {

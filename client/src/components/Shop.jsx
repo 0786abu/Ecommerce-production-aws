@@ -1,173 +1,53 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Fetch_Products } from "../redux/action/productAction";
-import { Button } from "@mui/material";
-import { Link } from "react-router-dom";
-import Loader from "./Loader";
-import { AutoAwesomeMosaic } from "@mui/icons-material";
-import Starr from "./Starr";
-
-
+import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { SlidersHorizontal, X } from 'lucide-react';
+import { Fetch_Products } from '../redux/action/productAction';
+import ProductCard from './ProductCard';
 
 const categories = [
-  "Computers Monitor & Laptop",
-  "Wireless & Watches",
-  "Ipad Phone & Tablets",
-  "Camera Bluetooth & Headset",
-  "Planer & Virtual",
-  "Spinning Reel & Kettle",
-  "Exercise Bike & Shaver Clean"
-]
-const brands = [
-  "Sony",
-  "Logitech",
-  "Samsung",
-  "Apple",
-  "Deepcool",
+  'Computers Monitor & Laptop', 'Wireless & Watches', 'Ipad Phone & Tablets',
+  'Camera Bluetooth & Headset', 'Planer & Virtual', 'Spinning Reel & Kettle',
+  'Exercise Bike & Shaver Clean',
+];
+const brands = ['Sony', 'Logitech', 'Samsung', 'Apple', 'Deepcool'];
 
-]
 const Shop = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
-  const {products,loading} = useSelector((state) => state.Product);
-  const [category, setCategory] = useState("");
-  const [brand, setBrand] = useState("");
-  const [minPrice, setMinPrice] = useState();
-  const [maxPrice, setMaxPrice] = useState();
-  const [hoverMouse, setHoverMouse] = useState("");
-  const onmousehover = (id)=>{
-    setHoverMouse(id);
-  }
+  const { products, loading } = useSelector((state) => state.Product);
+  const [category, setCategory] = useState(new URLSearchParams(location.search).get('category') || '');
+  const [brand, setBrand] = useState('');
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const clearHover = ()=>{
-    setHoverMouse("");
-  }
+  useEffect(() => { setCategory(new URLSearchParams(location.search).get('category') || ''); }, [location.search]);
+  useEffect(() => { dispatch(Fetch_Products(category, brand, minPrice, maxPrice)); }, [dispatch, category, brand, minPrice, maxPrice]);
 
-  useEffect(()=>{
-    if(category || brand || minPrice || maxPrice){
-      dispatch(Fetch_Products(category, brand, minPrice, maxPrice));
-    }else{
-      dispatch(Fetch_Products())
-    }
-  },[dispatch, category, brand, minPrice, maxPrice])
-  const clearFilter = ()=>{
-    setCategory("");
-    setBrand("");
-    setMinPrice("");
-    setMaxPrice("");
-    window.scrollTo({
-      top: 200,
-      behavior: 'smooth'
-  });
-  }
+  const clearFilters = () => { setCategory(''); setBrand(''); setMinPrice(''); setMaxPrice(''); navigate('/shop', { replace: true }); };
+  const hasFilters = Boolean(category || brand || minPrice || maxPrice);
 
   return (
-    <div className=" min-h-screen">
-      <div className="wrapper">
-        <h2 className=" text-2xl font-bold font-sans text-center my-6">Total Results ({products?.length})</h2>
-        <div className="hsop-wrapper my-20 max-w-7xl mx-auto px-2 max-sm:flex-col flex gap-6">
-          <div  data-aos="fade-down" data-aos-duration="1000" data-aos-delay="200" className="sec-1 max-sm:hidden max-[900px]:w-[350px] w-[400px]">
-          <div className="wrapper sticky top-6">
-          <h1 className=" text-xl font-[600] font-sans mt-2 mx-4 mb-4">Fetch By Filters</h1>
-            <div className=" mx-2 md:mx-4 mt-2">
-              <h2 className=" text-lg  font-[600]">Categories</h2>
-              {categories.map((cate,index)=>{
-                return(
-                  <div key={index} className=" m-2 space-x-2">
-                    <input type="checkbox" id={cate} value={cate} onChange={(e)=>setCategory(e.target.value)} checked={category === cate} name={cate} />
-                    <label htmlFor={cate} className=" text-gray-600 font-sans font-[300] max-[900px]:text-sm">{cate}</label>
-                  </div>
-                )
-              })}
-            </div>
-            <div className=" mx-2 md:mx-4 mt-2">
-              <h2 className=" text-lg  font-[600]">Brand</h2>
-              {brands.map((brd,index)=>{
-                return(
-                  <div key={index} className=" m-2 space-x-2">
-                    <input type="checkbox" id={brd} name={brd} value={brd} checked={brand === brd} onChange={(e)=>setBrand(e.target.value)} />
-                    <label htmlFor={brd} className=" text-gray-600 font-sans font-[300] max-[900px]:text-sm">{brd}</label>
-                  </div>
-                )
-              })}
-            </div>
-            <div className="mx-2 md:mx-4 mt-2">
-              <h2 className=" text-lg font-[600]">Pricing</h2>
-              <div className=" flex gap-4 mt-1">
-                <input type="number" placeholder="Min" value={minPrice} onChange={(e)=>setMinPrice(e.target.value)} className=" border outline-none h-8 rounded-md pl-2 w-24" min={0} />
-                <input type="number" placeholder="Max" value={maxPrice} onChange={(e)=>setMaxPrice(e.target.value)} className=" border outline-none h-8 rounded-md pl-2 w-24" min={0} />
-              </div>
-            </div>
-            <div className=" mt-4 mx-2 md:mx-4">
-              <Button variant="contained" onClick={clearFilter}>Clear filter</Button>
-            </div>
-          </div>
-          </div>
-          <div className="sec-1-1 sm:hidden">
-            <div className=" flex gap-2 items-center">
-             <div className=" w-full relative">
-              <div className=" absolute top-[50%] translate-y-[-50%] left-1">
-                <AutoAwesomeMosaic/>
-              </div>
-             <select name="" id="" value={category} onChange={(e)=>setCategory(e.target.value)} className="pl-6 border outline-none h-10 w-full">
-                <option value="">Categories</option>
-                {categories.map((cate,index)=>(
-                  <option key={index} value={cate}>{cate}</option>
-                ))}
-              </select>
-             </div>
-             <div className=" w-full relative">
-             <div className=" absolute top-[50%] translate-y-[-50%] left-1">
-                <AutoAwesomeMosaic/>
-              </div>
-             <select name="" id="" value={brand} onChange={(e)=>setBrand(e.target.value)} className="pl-6 border outline-none h-10 w-full">
-                <option value="">Brand</option>
-                {brands.map((cate,index)=>(
-                  <option key={index} value={cate}>{cate}</option>
-                ))}
-              </select>
-             </div>
-            </div>
-            <div className=" mt-2">
-            <div className=" flex gap-4 mt-1 w-full">
-                <input type="number" placeholder="Min price" value={minPrice} onChange={(e)=>setMinPrice(e.target.value)} className=" border outline-none h-8 rounded-md pl-2   w-full" min={0} />
-                <input type="number" placeholder="Max price" value={maxPrice} onChange={(e)=>setMaxPrice(e.target.value)} className=" border outline-none h-8 rounded-md pl-2   w-full" min={0} />
-              </div>
-              <div className=" w-full mt-2"><Button onClick={clearFilter} variant="contained" sx={{width:"100%"}}>Clear Filter</Button></div>
-            </div>
-          </div>
-          <div  data-aos="fade-down" data-aos-duration="1000" data-aos-delay="400" className="sec-2 w-full">
-            {loading ? (<Loader/>): products?.length===0 ? (<div className=" flex justify-center items-center h-[60vh]">
-              <h2 className=" text-2xl font-[700] font-sans">No Product Yet</h2>
-            </div>):(
-              <div className="cards grid min-[900px]:grid-cols-3 grid-cols-2 gap-4">
-              {products?.map((p)=>{
-                return(
-                  <div key={p._id} className="card">
-                 <Link to={`/detail/${p._id}`}>
-                 <img src={`${hoverMouse===p._id ? p.images[1]:p.images[0]}`} onMouseEnter={()=>onmousehover(p._id)} onMouseLeave={clearHover} alt="" className="duration-300 transition-all w-full aspect-square object-cover" />
-                 </Link>
-                  <div className="content p-2">
-                    <p className=" font-[600] font-sans max-[450px]:text-xs">{p.title.slice(0,20)}</p>
-                    <div>
-                      <Starr stars={p.rating}/>
-                    </div>
-                   {p.discount>0 ? (
-                     <div className=" flex gap-2 items-center">
-                     <p className=" text-black">${Math.ceil(p.price * (1 - p.discount / 100))}</p>
-                     <p className=" line-through text-gray-400">${p.price}</p>
-                     </div>
-                   ):(<p>${p.price}</p>)}
-                  </div>
-                </div>
-                )
-              })}
-            </div>
-            )}
-          </div>
-        </div>
+    <main className="storefront store-list-page">
+      <div className="store-page-intro store-container"><p className="store-eyebrow">THE COMPLETE COLLECTION</p><h1>Find your next favorite.</h1><p>Thoughtful tech for the way you live, work, and play.</p></div>
+      <div className="store-container store-shop-layout">
+        <aside className={`store-filters ${filtersOpen ? 'is-open' : ''}`}>
+          <div className="store-filter-heading"><h2>Filters</h2><button className="store-filter-mobile-close" type="button" aria-label="Close filters" onClick={() => setFiltersOpen(false)}><X size={20} /></button></div>
+          <div className="store-filter-group"><h3>Category</h3>{categories.map((item) => <label key={item} className="store-filter-option"><input type="radio" name="category" checked={category === item} onChange={() => setCategory(item)} /><span>{item}</span></label>)}</div>
+          <div className="store-filter-group"><h3>Brand</h3>{brands.map((item) => <label key={item} className="store-filter-option"><input type="radio" name="brand" checked={brand === item} onChange={() => setBrand(item)} /><span>{item}</span></label>)}</div>
+          <div className="store-filter-group"><h3>Price range</h3><div className="store-price-inputs"><input type="number" min="0" placeholder="Min" aria-label="Minimum price" value={minPrice} onChange={(event) => setMinPrice(event.target.value)} /><span>—</span><input type="number" min="0" placeholder="Max" aria-label="Maximum price" value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)} /></div></div>
+          {hasFilters && <button type="button" className="store-clear-filters" onClick={clearFilters}>Clear all filters <X size={15} /></button>}
+        </aside>
+        <section className="store-shop-results">
+          <div className="store-results-toolbar"><span>{loading ? 'Loading products...' : `${products?.length || 0} products`}</span><button type="button" className="store-filter-toggle" onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={18} /> Filters</button></div>
+          {loading ? <div className="store-product-grid store-shop-grid" aria-label="Loading products">{Array.from({ length: 6 }).map((_, index) => <div className="store-card-skeleton" key={index} />)}</div> : products?.length ? <div className="store-product-grid store-shop-grid">{products.map((product) => <ProductCard key={product._id} product={product} />)}</div> : <div className="store-empty"><h2>No products found</h2><p>Try changing a filter or explore the full collection.</p>{hasFilters && <button type="button" className="store-button store-button-primary" onClick={clearFilters}>Clear filters</button>}</div>}
+        </section>
       </div>
-    </div>
-  )
-}
+      {filtersOpen && <button type="button" className="store-filter-backdrop" aria-label="Close filters" onClick={() => setFiltersOpen(false)} />}
+    </main>
+  );
+};
 
-export default Shop
+export default Shop;

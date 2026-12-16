@@ -6,8 +6,7 @@ import Footer from "./components/Footer"
 import About from "./components/About"
 import Detail from "./components/Detail"
 import Scroll from "./components/Scroll"
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import ToastViewport from "./components/toast/ToastViewport"
 import Register from "./screen/Register"
 import Login from "./screen/Login"
 import Profile from "./screen/Profile"
@@ -57,7 +56,7 @@ const App = () => {
   );
 
   async function apikeyy() {
-    const {data} = await axios.get("/api/payment/apikey",{
+    const {data} = await axios.get("http://localhost:4800/payment/apikey",{
       withCredentials: true
     });
     setApikey(data.api_key);
@@ -115,7 +114,7 @@ const App = () => {
        </Route>
       </Routes>
      {shouldShowNavbar &&  <Footer/>}
-      <ToastContainer autoClose={1500} />
+      <ToastViewport />
     </div>
   )
 }

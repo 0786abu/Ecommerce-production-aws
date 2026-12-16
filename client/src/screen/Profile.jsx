@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Modal from '@mui/material/Modal'
 import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
+import { toast } from "../components/toast/toast";
 import { Update_User } from "../redux/action/userAction";
 import { setLoading } from "../redux/slice/userSlice";
 

@@ -1,11 +1,11 @@
 import axios from "axios"
 import { setError, setLoading, setTransactions } from "../slice/financeSlice";
-import { toast } from "react-toastify";
+import { toast } from "../../components/toast/toast";
 
 export const fetch_Transaction = ()=>async(dispatch)=>{
     dispatch(setLoading());
     try {
-        const {data} = await axios.get("/api/finance/get",{
+        const {data} = await axios.get("http://localhost:4800/finance/get",{
             withCredentials: true,
             headers: {
                 'Content-Type': 'application/json',

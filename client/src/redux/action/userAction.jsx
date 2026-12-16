@@ -1,11 +1,11 @@
 import axios from "axios"
 import { setAdmin_Update_User, setDelete, setDeleteLoading, setError, setLoading, setResendLoading, setUser, setUsers } from "../slice/userSlice"
-import { toast } from "react-toastify"
+import { toast } from "../../components/toast/toast"
 
 export const Registerr = (user,navigate)=>async(dispatch)=>{
     dispatch(setLoading())
     try {
-        const {data} = await axios.post("/api/user/register",user,{
+        const {data} = await axios.post("http://localhost:4800/user/register",user,{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
@@ -27,7 +27,7 @@ export const Registerr = (user,navigate)=>async(dispatch)=>{
 export const verifyOTP = (otp,navigate)=>async(dispatch)=>{
     dispatch(setLoading())
     try {
-        const {data} = await axios.post("/api/user/verify",{otp},{
+        const {data} = await axios.post("http://localhost:4800/user/verify",{otp},{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
@@ -49,7 +49,7 @@ export const verifyOTP = (otp,navigate)=>async(dispatch)=>{
 export const Resend_Email = (email,timeLeft)=>async(dispatch)=>{
     dispatch(setResendLoading())
     try {
-        const {data} = await axios.post("/api/user/resend",{email},{
+        const {data} = await axios.post("http://localhost:4800/user/resend",{email},{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
@@ -69,7 +69,7 @@ export const Resend_Email = (email,timeLeft)=>async(dispatch)=>{
 export const Logoutt = ()=>async(dispatch)=>{
     dispatch(setLoading())
     try {
-        const {data} = await axios.get("/api/user/logout",{
+        const {data} = await axios.get("http://localhost:4800/user/logout",{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
@@ -89,7 +89,7 @@ export const Logoutt = ()=>async(dispatch)=>{
 export const Single_User = ()=>async(dispatch)=>{
     dispatch(setLoading())
     try {
-        const {data} = await axios.get("/api/user/single",{
+        const {data} = await axios.get("http://localhost:4800/user/single",{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
@@ -106,7 +106,7 @@ export const Single_User = ()=>async(dispatch)=>{
 export const Login_user = (userr,navigate)=>async(dispatch)=>{
     dispatch(setLoading())
     try {
-        const {data} = await axios.post("/api/user/login",userr,{
+        const {data} = await axios.post("http://localhost:4800/user/login",userr,{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
@@ -128,7 +128,7 @@ export const Login_user = (userr,navigate)=>async(dispatch)=>{
 export const Update_User = (userr,close)=>async(dispatch)=>{
     dispatch(setLoading())
     try {
-        const {data} = await axios.put("/api/user/update",userr,{
+        const {data} = await axios.put("http://localhost:4800/user/update",userr,{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
@@ -149,7 +149,7 @@ export const Update_User = (userr,close)=>async(dispatch)=>{
 export const Admin_Update_User = (role,id,close)=>async(dispatch)=>{
     dispatch(setResendLoading())
     try {
-        const {data} = await axios.put(`/api/user/admin/update/${id}`,{role},{
+        const {data} = await axios.put(`http://localhost:4800/user/admin/update/${id}`,{role},{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
@@ -169,7 +169,7 @@ export const Admin_Update_User = (role,id,close)=>async(dispatch)=>{
 export const All_Users = ()=>async(dispatch)=>{
     dispatch(setLoading())
     try {
-        const {data} = await axios.get("/api/user/allusers",{
+        const {data} = await axios.get("http://localhost:4800/user/allusers",{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
@@ -187,7 +187,7 @@ export const All_Users = ()=>async(dispatch)=>{
 export const Delete_user = (id)=>async(dispatch)=>{
     dispatch(setDeleteLoading())
     try {
-        const {data} = await axios.delete(`/api/user/delete/${id}`,{
+        const {data} = await axios.delete(`http://localhost:4800/user/delete/${id}`,{
             withCredentials:true,
             headers:{
                 'Content-Type':'application/json'
